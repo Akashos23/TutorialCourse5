@@ -8,78 +8,99 @@ public class Tree {
 	}
 	
 	public Node CreateTree(ArrayList<Integer> listNodes, Node node) {
-		
 		if(node == null) {
 			node = new Node(listNodes.get(0), null, null);
+			listNodes.remove(0);
 		}
 		
-		if(node.getLeft() == null) {
-			Integer indexLow = findLowestIndexThanTheNode(node.getValue(), listNodes);
-			
-			if(indexLow != null) {
-				node.setLeft(new Node(listNodes.get(indexLow), null, null));
-				listNodes.remove((int)indexLow);
-			}
-		}
-		else {
-			Node newNodeLeft = node.getLeft();
-			
-			while(newNodeLeft.getLeft() != null) {
-				newNodeLeft = newNodeLeft.getLeft();
-			}
-			
-			Integer indexLow = findLowestIndexThanTheNode(newNodeLeft.getValue(), listNodes);
-			if(indexLow != null) {
-				newNodeLeft.setLeft(new Node(listNodes.get(indexLow), null, null));
-				listNodes.remove((int)indexLow);
-			}
+		while(listNodes.size() > 0) {
+			AddElement(node, node, listNodes.get(0));
+			listNodes.remove(0);
 		}
 		
-		if(node.getRight() == null) {
-			Integer indexBigger = findBiggerIndexThanTheNode(node.getValue(), listNodes);
-			
-			if(indexBigger != null) {
-				node.setRight(new Node(listNodes.get(indexBigger), null, null));
-				listNodes.remove((int)indexBigger);
+		return node;
+	}
+	
+	public boolean ExistValueInTree(Node node, Integer val) {
+		if(node.getValue() == val) {
+			return true;
+		}
+		
+		if(val < node.getValue()) {
+			if(node.getLeft() == null) {
+				return false;
+			}
+			else {
+				return ExistValueInTree(node.getLeft(), val);
 			}
 		}
 		else {
-			Node newNodeRight = node.getRight();
-			
-			while(newNodeRight.getRight() != null) {
-				newNodeRight = newNodeRight.getRight();
+			if(node.getRight() == null) {
+				return false;
 			}
-			
-			Integer indexBigger = findBiggerIndexThanTheNode(newNodeRight.getValue(), listNodes);
-			if(indexBigger != null) {
-				newNodeRight.setRight(new Node(listNodes.get(indexBigger), null, null));
-				listNodes.remove((int)indexBigger);
+			else {
+				return ExistValueInTree(node.getRight(), val);
 			}
-		}
-		System.out.println(listNodes.size());
-		if(listNodes.size() > 0) {
-			return CreateTree(listNodes, node);
-		}
-		else {
-			return node;
 		}
 	}
 	
-	public Integer findLowestIndexThanTheNode(int val, ArrayList<Integer> listNodes) {
-		for(int i = 0; i < listNodes.size(); i++) {
-			if(listNodes.get(i) < val) {
-				return i;
-			}
-		}
-		return null;
+	public void InOrderTreeWalk(Node node) {		
+		 if (node == null) {
+	            return;
+		 }
+
+		 InOrderTreeWalk(node.getLeft());
+
+	     System.out.print(node.getValue() + " ");
+
+	     InOrderTreeWalk(node.getRight());
 	}
 	
-    public Integer findBiggerIndexThanTheNode(int val, ArrayList<Integer> listNodes) {
-    	for(int i = 0; i < listNodes.size(); i++) {
-			if(listNodes.get(i) > val) {
-				return i;
+	public void PreOrderTreeWalk(Node node) {		
+		 if (node == null) {
+	            return;
+		 }
+		 
+		 System.out.print(node.getValue() + " ");
+
+		 PreOrderTreeWalk(node.getLeft());
+
+		 PreOrderTreeWalk(node.getRight());
+	}
+
+	
+	public void PostOrderTreeWalk(Node node) {		
+		 if (node == null) {
+	            return;
+		 }
+		 
+		 PostOrderTreeWalk(node.getLeft());
+
+	     PostOrderTreeWalk(node.getRight());
+	     
+	     System.out.print(node.getValue() + " ");
+	}
+	
+	public Node AddElement(Node NodeParent, Node nodeChild, Integer val) {
+		if(val < nodeChild.getValue()) {
+			if(nodeChild.getLeft() == null) {
+				nodeChild.setLeft(new Node(val, null, null));
+				return NodeParent;
+			}
+			else {
+				return AddElement(NodeParent, nodeChild.getLeft(), val);
 			}
 		}
-		return null;
+		else {
+			if(nodeChild.getRight() == null) {
+				nodeChild.setRight(new Node(val, null, null));
+				return NodeParent;
+			}
+			else {
+				return AddElement(NodeParent, nodeChild.getRight(), val);
+			}
+		}
 	}
+	
+	
 }
